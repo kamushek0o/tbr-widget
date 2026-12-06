@@ -38,14 +38,15 @@ object ApiClient {
 
             conn.outputStream.use { it.write(body) }
             val code = conn.responseCode
-            val respStr = (if (code in 200..299) conn.inputStream else conn.errorStream).bufferedReader().use { it.readText() }
+            val stream = if (code in 200..299) conn.inputStream else conn.errorStream
+            val respStr = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
             conn.disconnect()
 
-            val obj = JSONObject(respStr)
-            if (obj.optBoolean("success", false)) {
+            val obj = try { JSONObject(respStr) } catch (_: Exception) { null }
+            if (obj != null && obj.optBoolean("success", false)) {
                 Result.success(obj.getString("api_token"))
             } else {
-                Result.failure(IllegalStateException(obj.optString("error", "HTTP $code")))
+                Result.failure(IllegalStateException(obj?.optString("error", "HTTP $code") ?: "HTTP $code"))
             }
         } catch (e: Exception) {
             Result.failure(e)

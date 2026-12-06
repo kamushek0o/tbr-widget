@@ -186,8 +186,10 @@ object WidgetChartRenderer {
     }
 
     private fun fitText(raw: String, paint: Paint, maxWidth: Float): String {
+        if (raw.isEmpty() || maxWidth <= 0f) return ""
         val count = paint.breakText(raw, true, maxWidth, null)
         if (count >= raw.length) return raw
-        return raw.substring(0, (count - 1).coerceAtLeast(1)) + "…"
+        val safeEnd = (count - 1).coerceIn(0, raw.length)
+        return raw.substring(0, safeEnd) + "…"
     }
 }

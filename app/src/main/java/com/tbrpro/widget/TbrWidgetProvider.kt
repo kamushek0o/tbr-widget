@@ -125,7 +125,8 @@ class TbrWidgetProvider : AppWidgetProvider() {
                 )
 
                 val url = Prefs.getUrl(ctx)
-                val webIntent = if (url.isNotBlank()) Intent(Intent.ACTION_VIEW, Uri.parse(url)) else Intent(ctx, MainActivity::class.java)
+                val isHttp = url.startsWith("http://", ignoreCase = true) || url.startsWith("https://", ignoreCase = true)
+                val webIntent = if (isHttp) Intent(Intent.ACTION_VIEW, Uri.parse(url)) else Intent(ctx, MainActivity::class.java)
                 views.setOnClickPendingIntent(
                     R.id.btn_open_web,
                     PendingIntent.getActivity(ctx, 104, webIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
